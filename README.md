@@ -132,7 +132,7 @@ The default profile is ~/.config/gchat-public. Set GCHAT_CONFIG_DIR to a separat
 - GCHAT_LOGIN_HINT and GCHAT_WORKSPACE_DOMAIN guide account selection. GCHAT_NO_BROWSER=1 enables manual opening. GCHAT_MY_EMAIL provides a fallback for identifying your Chat user. GCHAT_TZ selects a display time zone.
 - GCHAT_FOOTER and GCHAT_FOOTER_VIP supply optional text. Put one VIP alias per line in vip.txt. GCHAT_WARN_WORDS accepts comma-separated terms.
 - Notifications are off by default. Set GCHAT_WATCH=1 in .env and run `gchat watch on`. macOS registers a per-profile LaunchAgent. On Linux schedule `gchat watch tick` every 60 seconds yourself with the same profile. Use `watch status` and `watch off`. Remove manual schedules separately.
-- Registered spaces get a generic alert for incoming messages and a reminder after 180 seconds without a reply or your reaction. GCHAT_WATCH_NOTIFY_CMD can point to one trusted absolute executable that receives the alert category on stdin instead of a desktop notification. No shell or message body is passed.
+- Registered spaces get a generic alert for incoming messages and a reminder after 180 seconds without a reply in the same thread or your reaction to that message. Messages without a thread name are grouped together within each space. GCHAT_WATCH_NOTIFY_CMD can point to one trusted absolute executable that receives the alert category on stdin instead of a desktop notification. No shell or message body is passed.
 - Assisted DM drafts require a listed alias in auto.txt and `draft --auto`. A human request pauses assistance. Two assisted attempts per hour are allowed per space. Inspect with `pause list` and resume with `pause clear room`. Every delivery still requires confirmation.
 
 ## Limits and removal
