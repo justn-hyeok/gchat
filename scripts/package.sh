@@ -13,7 +13,7 @@ for os in darwin linux; do
     mkdir "$dir"
     CGO_ENABLED=0 GOOS=$os GOARCH=$arch go build -mod=readonly -trimpath -buildvcs=false -o "$dir/" ./cmd/...
     cp LICENSE README.md README.ko.md "$dir/"
-    bash scripts/notices.sh "$dir/licenses" "$dir/gchat" "$dir/gchat-mcp"
+    bash scripts/notices.sh "$dir/licenses" "$dir/gchat" "$dir/gchat-mcp" "$dir/gchat-gui"
     python3 scripts/archive.py "$dir" "dist/$name.tar.gz"
   done
 done

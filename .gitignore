@@ -10,3 +10,4 @@ dist/
 /gchat
 /gchat-mcp
 .DS_Store
+/gchat-gui

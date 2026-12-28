@@ -13,6 +13,6 @@ with open(sys.argv[2], "wb") as raw, gzip.GzipFile(filename="", fileobj=raw, mod
             assert path.is_file() and not path.is_symlink()
             info = tarfile.TarInfo(path.relative_to(root).as_posix())
             info.size = path.stat().st_size
-            info.mode = 0o755 if info.name in {"gchat", "gchat-mcp"} else 0o644
+            info.mode = 0o755 if info.name in {"gchat", "gchat-mcp", "gchat-gui"} else 0o644
             with path.open("rb") as source:
                 archive.addfile(info, source)
