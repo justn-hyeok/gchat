@@ -31,6 +31,52 @@ func (a *App) resolve(alias string) string {
 	return a.room(alias)
 }
 
+func (a *App) selfSpace(x Args) {
+	p := a.path("targets.json")
+	action := x.pos(0)
+	t := store.Load(p)
+	sp := str(t, a.SelfRoom)
+	if action == "create" {
+		if sp != "" {
+			die("self space already registered: %s", sp)
+		}
+		if !x.has("go") {
+			fmt.Println("Preview: create a private self space")
+			return
+		}
+		a.confirm("Create", "self", "Create a Google Chat space for this profile", nil)
+		r := a.Client.API("POST", "spaces", Object{"spaceType": "SPACE", "displayName": "gchat self"}, nil)
+		sp = str(r, "name")
+		if !spaceID.MatchString(sp) {
+			die("invalid space response")
+		}
+		store.Update(p, func(m Object, _ []string) {
+			if has(m, a.SelfRoom) {
+				die("self alias changed")
+			}
+			m[a.SelfRoom] = sp
+		})
+		fmt.Println("created self space:", sp)
+		return
+	}
+	if action == "delete" {
+		if !spaceID.MatchString(sp) {
+			die("no registered self space")
+		}
+		if !x.has("go") {
+			fmt.Printf("Preview: delete %s\n", sp)
+			return
+		}
+		a.confirm("Delete", sp, "Delete the registered self space", nil)
+		if a.Client.API("DELETE", sp, nil, nil) == nil { /* API result is intentionally ignored */
+		}
+		store.Update(p, func(m Object, _ []string) { delete(m, a.SelfRoom) })
+		fmt.Println("deleted self space:", sp)
+		return
+	}
+	usage("self-space")
+}
+
 func (a *App) target(x Args) {
 	p := a.path("targets.json")
 	action, k, v := x.pos(0), x.pos(1), x.pos(2)
