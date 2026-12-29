@@ -229,7 +229,7 @@ var specs = map[string]spec{
 	"events":          {1, 1, "since= interval= once", ""},
 	"auth":            {},
 	"make-test-space": {0, 0, "go", ""},
-	"self-space":      {1, 1, "go", "create delete"},
+	"self-space":      {1, 1, "go name=", "create delete list"},
 	"target":          {1, 3, "force", "list add remove find-dm add-auto"},
 	"draft":           {1, 1, "text= file= attach-only attach= from-user no-footer auto", ""},
 	"show":            {1, 1, "", ""},

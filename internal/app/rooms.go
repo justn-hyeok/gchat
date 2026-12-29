@@ -33,45 +33,79 @@ func (a *App) resolve(alias string) string {
 
 func (a *App) selfSpace(x Args) {
 	p := a.path("targets.json")
-	action := x.pos(0)
 	t := store.Load(p)
-	sp := str(t, a.SelfRoom)
+	// Migrate the original single-slot alias once, preserving its exact space ID.
+	if sp := str(t, a.SelfRoom); spaceID.MatchString(sp) && !has(t, "self-1") {
+		store.Update(p, func(m Object, _ []string) { m["self-1"] = sp; delete(m, a.SelfRoom) })
+		t = store.Load(p)
+	}
+	action := x.pos(0)
+	if action == "list" {
+		for i := 1; ; i++ {
+			name := fmt.Sprintf("self-%d", i)
+			sp := str(t, name)
+			if sp == "" {
+				if i > 1 {
+					break
+				}
+				continue
+			}
+			fmt.Printf("%s\t%s\n", name, sp)
+		}
+		return
+	}
 	if action == "create" {
-		if sp != "" {
-			die("self space already registered: %s", sp)
+		name := x.val("name")
+		if name == "" {
+			for i := 1; ; i++ {
+				name = fmt.Sprintf("self-%d", i)
+				if !has(t, name) {
+					break
+				}
+			}
+		}
+		if !strings.HasPrefix(name, "self-") || len(name) > 64 || strings.ContainsAny(name, "/\n\t\r") || has(t, name) {
+			die("self-space name is unavailable: %s", name)
 		}
 		if !x.has("go") {
-			fmt.Println("Preview: create a private self space")
+			fmt.Println("Preview: create a private self space as", name)
 			return
 		}
-		a.confirm("Create", "self", "Create a Google Chat space for this profile", nil)
-		r := a.Client.API("POST", "spaces", Object{"spaceType": "SPACE", "displayName": "gchat self"}, nil)
-		sp = str(r, "name")
+		a.confirm("Create", name, "Create a Google Chat self space", nil)
+		r := a.Client.API("POST", "spaces", Object{"spaceType": "SPACE", "displayName": "gchat " + name}, nil)
+		sp := str(r, "name")
 		if !spaceID.MatchString(sp) {
 			die("invalid space response")
 		}
 		store.Update(p, func(m Object, _ []string) {
-			if has(m, a.SelfRoom) {
+			if has(m, name) {
 				die("self alias changed")
 			}
-			m[a.SelfRoom] = sp
+			m[name] = sp
 		})
-		fmt.Println("created self space:", sp)
+		fmt.Printf("created %s: %s\n", name, sp)
 		return
 	}
 	if action == "delete" {
-		if !spaceID.MatchString(sp) {
-			die("no registered self space")
+		name := x.val("name")
+		if name == "" {
+			name = x.pos(1)
 		}
+		if name == "" {
+			die("self-space delete requires --name self-N")
+		}
+		if !strings.HasPrefix(name, "self-") || !spaceID.MatchString(str(t, name)) {
+			die("no registered self space: %s", name)
+		}
+		sp := str(t, name)
 		if !x.has("go") {
-			fmt.Printf("Preview: delete %s\n", sp)
+			fmt.Printf("Preview: delete %s (%s)\n", name, sp)
 			return
 		}
-		a.confirm("Delete", sp, "Delete the registered self space", nil)
-		if a.Client.API("DELETE", sp, nil, nil) == nil { /* API result is intentionally ignored */
-		}
-		store.Update(p, func(m Object, _ []string) { delete(m, a.SelfRoom) })
-		fmt.Println("deleted self space:", sp)
+		a.confirm("Delete", name, "Delete the registered self space "+sp, nil)
+		a.Client.API("DELETE", sp, nil, nil)
+		store.Update(p, func(m Object, _ []string) { delete(m, name) })
+		fmt.Printf("deleted %s: %s\n", name, sp)
 		return
 	}
 	usage("self-space")

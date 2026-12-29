@@ -54,7 +54,7 @@ The last command previews the message. To deliver, run `gchat send "$id" --go` y
 
 | Task | Commands |
 | --- | --- |
-| Self space | `self-space create --go`, `self-space delete --go` | Create or delete only the space registered as `self`. Both actions ask for approval. |
+| Self space | `self-space create --go`, `self-space list`, `self-space delete --name self-1 --go` | Create or delete only the space registered as `self`. Both actions ask for approval. |
 | Manage aliases | `target list`, `target remove room`, `target find-dm EMAIL`, `target add-auto spaces/ID` |
 | Inspect | `spaces --json`, `read room --before DATE`, `new room --from EMAIL` for DM counts since the previous check |
 | Draft | `drafts`, `draft room --file body.txt --attach report.pdf`, `draft room --attach-only --attach chart.png`, `--no-footer` |
