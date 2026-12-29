@@ -1,4 +1,8 @@
+[![gchat — Read. Draft. Approve.](showcase/banner.svg)](https://justn-hyeok.github.io/gchat/)
+
 # gchat
+
+**Step through a draft without sending a message.** · [Interactive tour](https://justn-hyeok.github.io/gchat/)
 
 **Under active development.** A Google Chat CLI and MCP server for macOS and Linux. Run it locally or host it for claude.ai. Read a conversation, prepare a draft and review its destination before sending. The MCP server sends only after you approve the message.
 

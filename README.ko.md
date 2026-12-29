@@ -1,4 +1,8 @@
+[![gchat — Read. Draft. Approve.](showcase/banner.svg)](https://justn-hyeok.github.io/gchat/)
+
 # gchat
+
+**메시지를 보내지 않고 초안 검토 과정을 체험하세요.** · [인터랙티브 데모](https://justn-hyeok.github.io/gchat/)
 
 **계속 개발 중입니다.** macOS와 Linux에서 Google Chat을 읽고 초안을 검토하는 CLI와 로컬 MCP 서버입니다. MCP로는 직접 승인한 메시지만 보냅니다.
 

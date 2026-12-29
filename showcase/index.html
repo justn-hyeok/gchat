@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>gchat · Google Chat / CLI + MCP</title>
+<meta name="description" content="Google Chat CLI and MCP server for macOS and Linux. Read threads, review drafts and approve messages before agents send them.">
+<meta property="og:title" content="gchat · Google Chat / CLI + MCP">
+<meta property="og:description" content="Google Chat CLI and MCP server for macOS and Linux. Read threads, review drafts and approve messages before agents send them.">
+<meta property="og:type" content="website">
+<style>
+:root{--paper:#f6f5ff;--ink:#201a3c;--accent:#5234b6;--line:#d5ceeb;--panel:#2f235f;--hot:#d8caff;--soft:#e6dfff}
+*{box-sizing:border-box}
+html[lang=en] [lang=ko],html[lang=ko] [lang=en]{display:none}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main,header,footer{width:min(1160px,90%);margin:auto}
+header,nav,footer,.row,.actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header,footer,.row{justify-content:space-between}
+header,footer{padding:24px 0}
+header{border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:780;letter-spacing:-1px}
+.logo svg{background:var(--accent);color:var(--paper);border-radius:9px;padding:5px}
+a,button{color:inherit;font:600 14px/1.5 system-ui,sans-serif;text-decoration:none}
+button{background:none;padding:0;border:0;cursor:pointer}
+a:hover,button:hover{text-decoration:underline;text-underline-offset:4px}
+:focus-visible{outline:3px solid currentColor;outline-offset:4px}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:6vw;align-items:center;padding:clamp(52px,9vw,130px) 0}
+.hero>*{min-width:0}
+h1,h2,p{margin:0}
+h1{font-size:clamp(48px,5.6vw,83px);letter-spacing:-.064em;line-height:1.02;margin:22px 0;text-wrap:balance}
+html[lang=ko] h1{font-size:clamp(39px,4.5vw,68px);line-height:1.18}
+em{color:var(--accent);font-style:normal}
+p{font-size:18px;max-width:50ch}
+.actions{margin-top:30px}
+.cta,.panel button,#copy{border-radius:8px;padding:12px 19px;background:var(--accent);color:var(--paper);display:inline-block}
+code,.mono,.label,pre{font:14px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace}
+.label{font-size:12px;font-weight:bold;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.panel{background:var(--panel);color:white;border-radius:22px;padding:clamp(18px,3vw,40px);box-shadow:0 20px 45px -30px var(--panel)}
+.panel .label,.panel strong{color:var(--hot)}
+.panel button{background:var(--hot);color:var(--panel);padding:10px 14px}
+.panel .actions{gap:9px}
+.panel small{color:var(--soft);display:block;margin:12px 0 0}
+figure{margin:0}
+figcaption{font-size:13px;margin:14px 0 0;text-align:center}
+.start{display:grid;grid-template-columns:2fr 3fr;gap:5vw;align-items:center;padding:44px 0;border-block:1px solid var(--line)}
+h2{font-size:34px;line-height:1.2;letter-spacing:-.045em;margin-bottom:10px}
+.start p{font-size:16px}
+.start>div{min-width:0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;user-select:all}
+#copy{font-size:13px;padding:6px 12px}
+footer{gap:14px}
+.message{margin-top:24px;padding:24px;border-radius:18px 18px 18px 0;color:var(--ink);background:white}.message .mono{color:var(--accent);font-size:12px}.message p{margin:20px 0}.message code{background:var(--paper);display:inline-block;padding:5px 10px;border-radius:7px}.panel #cancel{background:transparent;color:white}#result{min-height:44px}
+@media(max-width:850px){.hero,.start{grid-template-columns:1fr;gap:38px}main,header,footer{max-width:620px}h1{font-size:clamp(46px,10vw,70px)}.start{gap:22px}}
+@media(max-width:450px){.logo{font-size:17px;gap:6px}nav{gap:10px}header{gap:8px}p{font-size:16px}pre,.mono{font-size:13px}}
+</style>
+<link rel="canonical" href="https://justn-hyeok.github.io/gchat/">
+<meta property="og:url" content="https://justn-hyeok.github.io/gchat/">
+</head>
+<body>
+<header><a class="logo" href="https://github.com/justn-hyeok/gchat"><svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v13h-9l-6 4v-4H4zM8 9h8m-8 4h5"/></svg>gchat</a>
+<nav><button id="lang">한국어</button><a href="https://github.com/justn-hyeok/gchat">GitHub ↗</a></nav></header>
+<main>
+<section class="hero">
+<div><div class="label">Google Chat / CLI + MCP</div>
+<h1><span lang="en">Let agents draft.<br><em>You approve.</em></span><span lang="ko">초안은 에이전트가.<br><em>승인은 직접.</em></span></h1>
+<p><span lang="en">Read Google Chat from your terminal or MCP client. Check the space, message and attachments together before you authorize delivery.</span><span lang="ko">터미널이나 MCP 클라이언트에서 Google Chat을 읽으세요. 전송을 승인하기 전에 대상 공간, 본문, 첨부 파일을 함께 확인할 수 있습니다.</span></p>
+<div class="actions"><a class="cta" href="#start"><span lang="en">Get started</span><span lang="ko">시작하기</span> ↓</a><a class="docs" href="https://github.com/justn-hyeok/gchat#readme"><span lang="en">Read the guide</span><span lang="ko">문서 읽기</span> ↗</a></div></div>
+<figure><div class="panel"><div class="row label"><span>gchat / preview</span><span>01</span></div>
+<div class="message"><b># Design review</b><div class="mono">spaces/EXAMPLE</div>
+<p><span lang="en">The walkthrough moved to Friday. I’ve attached the revised agenda.</span><span lang="ko">데모 일정이 금요일로 변경됐습니다. 수정한 안건을 첨부합니다.</span></p><code>↳ agenda.pdf</code></div>
+<div class="actions"><button id="review"><span lang="en">Review draft →</span><span lang="ko">초안 검토 →</span></button><button id="cancel"><span lang="en">Cancel</span><span lang="ko">취소</span></button></div>
+<small id="result" aria-live="polite"><span lang="en">Preview only. No connection to Google Chat.</span><span lang="ko">미리보기입니다. Google Chat에 연결되지 않습니다.</span></small></div><figcaption><span lang="en">Interactive simulation · runs entirely in this page</span><span lang="ko">이 페이지 안에서만 동작하는 모의 데모</span></figcaption></figure>
+</section>
+<section id="start" class="start">
+<div><h2><span lang="en">Get started</span><span lang="ko">시작하기</span></h2><p><span lang="en">Install with Homebrew, then follow the Google Workspace and OAuth setup guide. The CLI requires a desktop session for send confirmation.</span><span lang="ko">Homebrew로 설치한 뒤 Google Workspace와 OAuth 설정 안내를 따르세요. CLI 전송 확인에는 데스크톱 세션이 필요합니다.</span></p></div>
+<div><div class="row"><span class="label">Terminal</span><button id="copy" aria-live="polite"><span lang="en">Copy</span><span lang="ko">복사</span></button></div>
+<pre id="command">brew tap justn-hyeok/gchat https://github.com/justn-hyeok/gchat.git
+brew install justn-hyeok/gchat/gchat</pre></div>
+</section></main>
+<footer><a href="https://github.com/justn-hyeok/gchat#connect-google-chat"><span lang="en">Connect Google Chat</span><span lang="ko">계정 연결</span> ↗</a><a href="https://github.com/justn-hyeok/gchat#mcp-and-codex"><span lang="en">MCP & Codex</span><span lang="ko">MCP와 Codex</span> ↗</a><a href="https://github.com/justn-hyeok">@justn-hyeok ↗</a></footer>
+<script>
+const $=id=>document.getElementById(id)
+const ko=()=>document.documentElement.lang==='ko'
+function language(k){
+ document.documentElement.lang=k?'ko':'en'
+ $('lang').textContent=k?'English':'한국어'
+ document.querySelector('.docs').href='https://github.com/justn-hyeok/gchat'+(k&&true?'/blob/main/README.ko.md':'#readme')
+}
+language(navigator.language.startsWith('ko'))
+$('lang').onclick=()=>language(!ko())
+$('copy').onclick=async()=>{
+ const b=$('copy')
+ try{
+  await navigator.clipboard.writeText($('command').textContent)
+  b.textContent=ko()?'복사됨':'Copied'
+ }catch{
+  const range=document.createRange()
+  range.selectNodeContents($('command'))
+  const s=window.getSelection()
+  s.removeAllRanges()
+  s.addRange(range)
+  b.textContent=ko()?'선택됨 · ⌘/Ctrl+C':'Selected · ⌘/Ctrl+C'
+ }
+}
+let reviewing=false
+function reset(){
+ reviewing=false
+ $('review').textContent=ko()?'초안 검토 →':'Review draft →'
+}
+$('review').onclick=()=>{
+ if(reviewing){
+  $('result').textContent=ko()?'모의 승인 완료. 실제로 전송된 메시지는 없습니다.':'Simulated approval. No message was sent.'
+  reset()
+ }else{
+  reviewing=true
+  $('result').textContent=ko()?'# Design review에 agenda.pdf와 위 본문을 보내는 연습입니다.':'Practice sending the message and agenda.pdf to # Design review.'
+  $('review').textContent=ko()?'모의 승인':'Simulate approval'
+ }
+}
+$('cancel').onclick=()=>{
+ reset()
+ $('result').textContent=ko()?'취소했습니다. 전송되지 않았습니다.':'Canceled. Nothing sent.'
+}
+$('lang').addEventListener('click',()=>{
+ reset()
+ $('result').textContent=ko()?'미리보기입니다.':'Preview only.'
+})
+</script>
+</body>
+</html>
