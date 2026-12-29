@@ -63,6 +63,23 @@ The last command previews the message. To deliver, run `gchat send "$id" --go` y
 
 Drafts bind the space and attachment digests. They expire for delivery after 48 hours. If a send has an uncertain outcome, inspect the conversation before creating another draft. Edits and deletions save a local backup.
 
+
+
+### Optional no-confirm for one allowlisted space
+
+Normal sends still require an interactive approval. If you deliberately operate a dedicated room, set its exact Google Chat space ID in the local `.env` and use both flags:
+
+```text
+GCHAT_NO_CONFIRM_SPACES=spaces/AAAA...
+GCHAT_NO_CONFIRM_GUARD=0
+```
+
+```bash
+gchat send "$id" --go --no-confirm
+```
+
+This works only when the draft resolves to an allowlisted `spaces/...` ID. `--no-confirm` without `--go`, an unlisted room, or `GCHAT_NO_CONFIRM_GUARD=1` is blocked. Remote MCP clients cannot use this bypass. Secret scanning, draft hashes, attachment checks and the last room recheck still run. Keep the guard enabled on machines where agents must never send without a question.
+
 ## MCP and Codex
 
 Run `codex mcp add gchat -- gchat-mcp` after CLI setup. Other clients can launch `gchat-mcp` over stdio without arguments. Use the same profile as the CLI. The tools are `spaces`, `read` with target and optional limit, since or before, `draft` with target and text, `preview` with id, `send` with the fields that preview returns, and `cli` with args. The server returns structured results. No tool can approve an action for you.

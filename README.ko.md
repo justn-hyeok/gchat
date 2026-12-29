@@ -63,6 +63,23 @@ gchat send "$id"
 
 초안에 공간과 첨부 해시를 묶어 두며 48시간 뒤에는 보낼 수 없습니다. 발송 결과가 불분명하면 대화를 먼저 확인하세요. 수정하거나 삭제할 때는 로컬 백업을 남깁니다.
 
+
+
+### 특정 방의 선택적 승인 생략
+
+일반 전송은 계속 확인을 묻습니다. 전용 방에서 의도적으로 쓰는 경우에만 로컬 `.env`에 Google Chat space ID를 정확히 적고 두 플래그를 함께 사용하세요.
+
+```text
+GCHAT_NO_CONFIRM_SPACES=spaces/AAAA...
+GCHAT_NO_CONFIRM_GUARD=0
+```
+
+```bash
+gchat send "$id" --go --no-confirm
+```
+
+초안이 allowlist의 `spaces/...` ID로 해석될 때만 동작합니다. `--go` 없이 쓰거나 등록하지 않은 방, `GCHAT_NO_CONFIRM_GUARD=1`이면 차단합니다. 원격 MCP 클라이언트는 이 우회를 사용할 수 없습니다. 비밀값 검사, 초안 해시, 첨부 검사와 마지막 방 재확인은 그대로 실행됩니다.
+
 ## MCP와 Codex
 
 CLI 인증 후 `codex mcp add gchat -- gchat-mcp`를 실행합니다. 다른 클라이언트는 같은 프로필에서 인자 없이 gchat-mcp를 stdio로 실행합니다. 도구는 `spaces`, `read`(target, 선택 사항 limit·since·before), `draft`(target·text), `preview`(id), `send`(`preview`가 돌려준 값), `cli`(args)입니다. 구조화된 결과를 반환합니다. 대신 승인해 주는 도구는 없습니다.

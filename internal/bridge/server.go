@@ -72,7 +72,7 @@ var remoteCommands = []string{"--help", "version", "target", "spaces", "read", "
 
 func allowedRemotely(args []string) bool {
 	return len(args) == 0 || slices.Contains(remoteCommands, args[0]) && !slices.ContainsFunc(args, func(s string) bool {
-		return strings.HasPrefix(s, "--file") || strings.HasPrefix(s, "--attach")
+		return strings.HasPrefix(s, "--file") || strings.HasPrefix(s, "--attach") || s == "--no-confirm"
 	})
 }
 

@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -249,7 +250,7 @@ type Delivery struct {
 // Send delivers a reviewed draft after the desktop dialog and reports an outcome instead of failing,
 // so a caller never mistakes an uncertain delivery for one that is safe to retry.
 func (a *App) Send(id, hash string) Delivery {
-	failure := attempt(func() { a.deliver(id, hash, true, io.Discard) })
+	failure := attempt(func() { a.deliver(id, hash, true, false, io.Discard) })
 	d := store.Load(a.draftPath(id))
 	switch d["status"] {
 	case "sent":
@@ -260,7 +261,7 @@ func (a *App) Send(id, hash string) Delivery {
 	return Delivery{Status: "not_sent", Note: describe(failure)}
 }
 
-func (a *App) deliver(id, hash string, confirmed bool, out io.Writer) {
+func (a *App) deliver(id, hash string, confirmed, noConfirm bool, out io.Writer) {
 	p := a.draftPath(id)
 	unlock := store.Lock(p+".lock", true)
 	if unlock == nil {
@@ -302,6 +303,15 @@ func (a *App) deliver(id, hash string, confirmed bool, out io.Writer) {
 	fmt.Fprintf(out, "Target %q (%s)\n%s\n", alias, sp, text)
 	for _, f := range files {
 		fmt.Fprintf(out, "첨부: %s (%s바이트) — 사진·파일 속 비밀정보는 직접 확인\n", f["name"], comma(int(number(f, "size"))))
+	}
+	if noConfirm {
+		if a.NoConfirmGuard {
+			die("no-confirm is disabled by GCHAT_NO_CONFIRM_GUARD")
+		}
+		if !slices.Contains(a.NoConfirmSpaces, sp) {
+			die("no-confirm is not enabled for this space")
+		}
+		confirmed = true
 	}
 	if !confirmed {
 		fmt.Fprintln(out, "dry-run: 보내지 않았음. 실제 전송은 --go")
