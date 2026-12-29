@@ -34,9 +34,12 @@ func (a *App) resolve(alias string) string {
 func (a *App) selfSpace(x Args) {
 	p := a.path("targets.json")
 	t := store.Load(p)
+	metaPath := a.path("self-spaces.json")
+	meta := store.Load(metaPath)
 	// Migrate the original single-slot alias once, preserving its exact space ID.
 	if sp := str(t, a.SelfRoom); spaceID.MatchString(sp) && !has(t, "self-1") {
 		store.Update(p, func(m Object, _ []string) { m["self-1"] = sp; delete(m, a.SelfRoom) })
+		store.Update(metaPath, func(m Object, _ []string) { m["self-1"] = Object{"space": sp, "displayName": "gchat self"} })
 		t = store.Load(p)
 	}
 	action := x.pos(0)
@@ -50,12 +53,21 @@ func (a *App) selfSpace(x Args) {
 				}
 				continue
 			}
-			fmt.Printf("%s\t%s\n", name, sp)
+			info := obj(meta, name)
+			display := first(str(info, "displayName"), "(unnamed)")
+			fmt.Printf("%s\t%s\t%s\n", name, display, sp)
 		}
 		return
 	}
 	if action == "create" {
 		name := x.val("name")
+		display := strings.TrimSpace(x.val("display-name"))
+		if display == "" {
+			display = "gchat " + name
+		}
+		if len(display) > 128 || strings.ContainsAny(display, "\n\r") {
+			die("display-name is invalid")
+		}
 		if name == "" {
 			for i := 1; ; i++ {
 				name = fmt.Sprintf("self-%d", i)
@@ -72,7 +84,7 @@ func (a *App) selfSpace(x Args) {
 			return
 		}
 		a.confirm("Create", name, "Create a Google Chat self space", nil)
-		r := a.Client.API("POST", "spaces", Object{"spaceType": "SPACE", "displayName": "gchat " + name}, nil)
+		r := a.Client.API("POST", "spaces", Object{"spaceType": "SPACE", "displayName": display}, nil)
 		sp := str(r, "name")
 		if !spaceID.MatchString(sp) {
 			die("invalid space response")
@@ -88,6 +100,13 @@ func (a *App) selfSpace(x Args) {
 	}
 	if action == "delete" {
 		name := x.val("name")
+		display := strings.TrimSpace(x.val("display-name"))
+		if display == "" {
+			display = "gchat " + name
+		}
+		if len(display) > 128 || strings.ContainsAny(display, "\n\r") {
+			die("display-name is invalid")
+		}
 		if name == "" {
 			name = x.pos(1)
 		}
@@ -105,6 +124,7 @@ func (a *App) selfSpace(x Args) {
 		a.confirm("Delete", name, "Delete the registered self space "+sp, nil)
 		a.Client.API("DELETE", sp, nil, nil)
 		store.Update(p, func(m Object, _ []string) { delete(m, name) })
+		store.Update(metaPath, func(m Object, _ []string) { delete(m, name) })
 		fmt.Printf("deleted %s: %s\n", name, sp)
 		return
 	}
