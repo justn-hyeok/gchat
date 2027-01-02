@@ -1,8 +1,8 @@
 class Gchat < Formula
   desc "Google Chat CLI and MCP server"
   homepage "https://github.com/justn-hyeok/gchat"
-  url "https://github.com/justn-hyeok/gchat.git", tag: "v0.1.1"
-  version "0.1.1"
+  url "https://github.com/justn-hyeok/gchat.git", tag: "v0.1.2"
+  version "0.1.2"
   license "MIT"
 
   depends_on "go" => :build
@@ -11,7 +11,7 @@ class Gchat < Formula
     ENV["CGO_ENABLED"] = "0"
     bin.mkpath
     system "go", "build", "-trimpath", "-buildvcs=false", "-o", bin, "./cmd/..."
-    system "bash", "scripts/notices.sh", prefix/"licenses", bin/"gchat", bin/"gchat-mcp"
+    system "bash", "scripts/notices.sh", prefix/"licenses", bin/"gchat", bin/"gchat-mcp", bin/"gchat-gui"
   end
 
   test do

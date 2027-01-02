@@ -19,7 +19,7 @@ brew tap justn-hyeok/gchat https://github.com/justn-hyeok/gchat.git
 brew install justn-hyeok/gchat/gchat
 ```
 
-또는 [Releases](https://github.com/justn-hyeok/gchat/releases)에서 운영체제와 CPU에 맞는 압축 파일과 checksums.txt를 받습니다. `shasum -a 256 파일명` 결과를 대조한 뒤 빈 폴더에 풀고 두 실행 파일을 PATH에 둡니다. 배포용 gchat.rb에는 네 종류의 다운로드 주소와 해시가 들어 있습니다.
+또는 [Releases](https://github.com/justn-hyeok/gchat/releases)에서 운영체제와 CPU에 맞는 압축 파일과 checksums.txt를 받습니다. `shasum -a 256 파일명` 결과를 대조한 뒤 빈 폴더에 풀고 실행 파일들을 PATH에 둡니다. 배포용 gchat.rb에는 네 종류의 다운로드 주소와 해시가 들어 있습니다.
 
 ## 로컬 GUI
 
@@ -168,6 +168,6 @@ Chat 메시지 API를 로컬에서 주기적으로 읽습니다. 클라우드 �
 
 가림은 완벽하지 않습니다. 검사에 너무 오래 걸리는 글은 통째로 가립니다. 특히 첨부 이미지와 압축 파일을 직접 확인하세요. 인증 파일, 초안, 백업은 디스크에 암호화 없이 저장됩니다. 자동으로 보내는 백그라운드 작업은 없습니다.
 
-먼저 감시를 끄고 Codex에 등록했다면 `codex mcp remove gchat`을 실행합니다. `brew uninstall gchat` 또는 설치한 실행 파일 두 개만 제거합니다. Google 계정에서 앱 권한을 철회하고 필요한 초안과 백업을 보관한 뒤 해당 프로필을 삭제합니다.
+먼저 감시를 끄고 Codex에 등록했다면 `codex mcp remove gchat`을 실행합니다. `brew uninstall gchat` 또는 설치한 실행 파일만 제거합니다. Google 계정에서 앱 권한을 철회하고 필요한 초안과 백업을 보관한 뒤 해당 프로필을 삭제합니다.
 
 개발 검증은 Go와 Python 3으로 `go test ./...`, `go test -race ./...`, `go vet ./...`, `bash scripts/smoke.sh`를 실행합니다. 모의 API와 임시 프로필을 사용합니다. `bash scripts/package.sh`는 dist에 네 종류 압축 파일과 라이선스 원문, Homebrew용 파일, 체크섬을 만듭니다.

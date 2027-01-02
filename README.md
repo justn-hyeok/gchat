@@ -19,7 +19,7 @@ brew tap justn-hyeok/gchat https://github.com/justn-hyeok/gchat.git
 brew install justn-hyeok/gchat/gchat
 ```
 
-Or download the matching archive and checksums.txt from [Releases](https://github.com/justn-hyeok/gchat/releases). Pick darwin or linux and amd64 or arm64. Compare `shasum -a 256 gchat_v0.1.1_linux_amd64.tar.gz` for your file with the matching line. Extract into an empty directory and put both executables on PATH. The generated gchat.rb contains the binary URLs and digests for Homebrew versions that accept local formulas.
+Or download the matching archive and checksums.txt from [Releases](https://github.com/justn-hyeok/gchat/releases). Pick darwin or linux and amd64 or arm64. Compare `shasum -a 256 gchat_v0.1.2_linux_amd64.tar.gz` for your file with the matching line. Extract into an empty directory and put the executables on PATH. The generated gchat.rb contains the binary URLs and digests for Homebrew versions that accept local formulas.
 
 ## Local GUI
 
