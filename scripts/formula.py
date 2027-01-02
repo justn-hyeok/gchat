@@ -23,7 +23,7 @@ for system, os in (("macos", "darwin"), ("linux", "linux")):
     end''')
     print("  end\n")
 print("""  def install
-    bin.install "gchat", "gchat-mcp"
+    bin.install "gchat", "gchat-mcp", "gchat-gui"
     prefix.install "licenses"
   end
 

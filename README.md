@@ -21,6 +21,14 @@ brew install justn-hyeok/gchat/gchat
 
 Or download the matching archive and checksums.txt from [Releases](https://github.com/justn-hyeok/gchat/releases). Pick darwin or linux and amd64 or arm64. Compare `shasum -a 256 gchat_v0.1.1_linux_amd64.tar.gz` for your file with the matching line. Extract into an empty directory and put both executables on PATH. The generated gchat.rb contains the binary URLs and digests for Homebrew versions that accept local formulas.
 
+## Local GUI
+
+Run `go run ./cmd/gchat-gui --demo` and open the printed loopback URL. The Korean interface uses fictional data in demo mode. Reloading clears the demo.
+
+After CLI setup and login, run `gchat-gui` or `go run ./cmd/gchat-gui`. Search rooms, read the latest 40 messages and load earlier history. The visible conversation refreshes every 30 seconds at the live edge. In a registered room, press Command/Ctrl + Enter to save a draft for review. Closing the preview keeps the draft. Verify the full destination and text in the desktop dialog before approving delivery. Use the CLI for login and adding attachments.
+
+Use a trusted personal computer. Other local processes can access the loopback service. Do not expose the port. Stop with Ctrl+C.
+
 ## Connect Google Chat
 
 1. Use a Google Workspace account with Chat enabled. In a [Google Cloud project](https://console.cloud.google.com/), enable the [Google Chat API](https://console.cloud.google.com/apis/library/chat.googleapis.com). Complete the Chat API Configuration page if required. See [Google's user authorization guide](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user).

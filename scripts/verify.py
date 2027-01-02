@@ -22,7 +22,7 @@ for system in ("darwin", "linux"):
             for f in archive:
                 assert not (f.uid or f.gid or f.uname or f.gname or f.mtime or f.pax_headers)
                 assert f.isfile() and ".." not in Path(f.name).parts
-                if f.name in {"gchat", "gchat-mcp"}:
+                if f.name in {"gchat", "gchat-mcp", "gchat-gui"}:
                     assert f.mode == 0o755
                     data = archive.extractfile(f).read()
                     if system == "linux":
@@ -33,6 +33,6 @@ for system in ("darwin", "linux"):
                         assert struct.unpack_from("<I", data, 4)[0] == {"amd64": 0x1000007, "arm64": 0x100000c}[arch]
                 else:
                     assert f.name.startswith("licenses/") or f.name in {"LICENSE", "README.md", "README.ko.md"}
-            for item in ["gchat", "gchat-mcp", "LICENSE", "README.md", "README.ko.md", "licenses/Go-LICENSE"]:
+            for item in ["gchat", "gchat-mcp", "gchat-gui", "LICENSE", "README.md", "README.ko.md", "licenses/Go-LICENSE"]:
                 assert archive.getmember(item).size
         print(name, "verified")

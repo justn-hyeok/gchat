@@ -21,6 +21,14 @@ brew install justn-hyeok/gchat/gchat
 
 또는 [Releases](https://github.com/justn-hyeok/gchat/releases)에서 운영체제와 CPU에 맞는 압축 파일과 checksums.txt를 받습니다. `shasum -a 256 파일명` 결과를 대조한 뒤 빈 폴더에 풀고 두 실행 파일을 PATH에 둡니다. 배포용 gchat.rb에는 네 종류의 다운로드 주소와 해시가 들어 있습니다.
 
+## 로컬 GUI
+
+소스에서 `go run ./cmd/gchat-gui --demo`를 실행하고 출력된 주소를 여세요. 데모는 가상 데이터만 사용하며 새로고침하면 초기화됩니다.
+
+실제 계정은 아래 CLI 설정과 로그인을 마친 뒤 `gchat-gui`를 실행하세요. 설치 전이라면 `go run ./cmd/gchat-gui`도 가능합니다. 방을 검색하고 최근 40개 메시지와 이전 대화를 볼 수 있습니다. 최신 대화를 보는 동안 30초마다 갱신합니다. 등록한 방에서 글을 쓰고 ⌘/Ctrl + Enter로 초안을 저장하세요. 검토창을 닫아도 초안은 남습니다. 최종 전송은 기기 확인창에서 받는 방과 원문을 검토한 뒤 승인하세요. 첨부파일 추가와 로그인은 CLI에서 합니다.
+
+개인 기기에서만 실행하세요. 로컬 프로그램이 접근할 수 있으므로 포트를 외부에 공유하지 마세요. 사용 후 터미널에서 Ctrl+C로 종료합니다.
+
 ## Google Chat 연결
 
 1. Google Chat을 쓰는 Workspace 계정으로 [Google Cloud](https://console.cloud.google.com/)에서 프로젝트를 만들고 [Google Chat API](https://console.cloud.google.com/apis/library/chat.googleapis.com)를 켭니다. 필요하면 Chat API 구성 화면도 채웁니다.
