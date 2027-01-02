@@ -62,6 +62,7 @@ const sampleMessages = example.map(([, , sender, ...lines]) =>
     at: new Date(Date.now() - (30 - i * 12) * 60000).toISOString(),
   })),
 );
+const draftName = (d) => spaces.find((r) => r.space === d.space)?.name || d.target || d.space;
 let sampleDrafts = [];
 async function api(path, data = {}) {
   if (demo) {
@@ -112,9 +113,9 @@ function list() {
   box.replaceChildren();
   const query = $("#search").value.trim().toLowerCase();
   for (const item of saved ? drafts : spaces) {
-    const name = item.name || item.target || item.space;
+    const name = saved ? draftName(item) : item.name || item.space;
     const info = saved ? item.text : item.alias || item.type;
-    if (!(name + " " + info).toLowerCase().includes(query)) continue;
+    if (!(name + " " + info + " " + (item.target || "")).toLowerCase().includes(query)) continue;
     const row = add(box, "button", null, "room");
     row.setAttribute(
       "aria-current",
@@ -255,8 +256,7 @@ async function refresh() {
 }
 function preview(d) {
   review = d;
-  $("#to").textContent =
-    spaces.find((r) => r.space === d.space)?.name || d.target;
+  $("#to").textContent = draftName(d);
   $("#destination").textContent = d.target + " · " + d.space;
   $("pre").textContent =
     d.text + (d.attachments ? "\n첨부 " + d.attachments + "개" : "");
