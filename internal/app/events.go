@@ -13,6 +13,7 @@ import (
 
 type Event struct {
 	sender      string
+	thread      string
 	human       bool
 	ID          string    `json:"id"`
 	Created     time.Time `json:"created"`
@@ -70,7 +71,7 @@ func (a *App) Poll(ctx context.Context, space string, c Cursor) (events []Event,
 			}
 			next.Seen[id] = true
 			body, _ := filter.Allow("").Redact(str(m, "text"))
-			events = append(events, Event{ID: id, Created: at, Text: filter.PII(body), Attachments: len(list(m, "attachment")), sender: str(obj(m, "sender"), "name"), human: filter.CallsHuman(str(m, "text"))})
+			events = append(events, Event{ID: id, Created: at, Text: filter.PII(body), Attachments: len(list(m, "attachment")), sender: str(obj(m, "sender"), "name"), thread: str(obj(m, "thread"), "name"), human: filter.CallsHuman(str(m, "text"))})
 		}
 	})
 	if failure != nil {
