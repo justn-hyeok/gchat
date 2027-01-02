@@ -1,4 +1,8 @@
+[![gchat — Read. Draft. Approve.](showcase/banner.svg)](https://justn-hyeok.github.io/gchat/)
+
 # gchat
+
+**메시지를 보내지 않고 초안 검토 과정을 체험하세요.** · [인터랙티브 데모](https://justn-hyeok.github.io/gchat/)
 
 **계속 개발 중입니다.** macOS와 Linux에서 Google Chat을 읽고 초안을 검토하는 CLI와 로컬 MCP 서버입니다. MCP로는 직접 승인한 메시지만 보냅니다.
 
@@ -66,6 +70,23 @@ gchat send "$id"
 | 가림 | `reveal MESSAGE_ID --hit 0`은 확인 후 원문 출력. `--remember`는 추가 확인 후 CLI 예외 등록. `allow list`, `allow remove ID`, `allow clear`로 관리 |
 
 초안에 공간과 첨부 해시를 묶어 두며 48시간 뒤에는 보낼 수 없습니다. 발송 결과가 불분명하면 대화를 먼저 확인하세요. 수정하거나 삭제할 때는 로컬 백업을 남깁니다.
+
+
+
+### 특정 방의 선택적 승인 생략
+
+일반 전송은 계속 확인을 묻습니다. 전용 방에서 의도적으로 쓰는 경우에만 로컬 `.env`에 Google Chat space ID를 정확히 적고 두 플래그를 함께 사용하세요.
+
+```text
+GCHAT_NO_CONFIRM_SPACES=spaces/AAAA...
+GCHAT_NO_CONFIRM_GUARD=0
+```
+
+```bash
+gchat send "$id" --go --no-confirm
+```
+
+초안이 allowlist의 `spaces/...` ID로 해석될 때만 동작합니다. `--go` 없이 쓰거나 등록하지 않은 방, `GCHAT_NO_CONFIRM_GUARD=1`이면 차단합니다. 원격 MCP 클라이언트는 이 우회를 사용할 수 없습니다. 비밀값 검사, 초안 해시, 첨부 검사와 마지막 방 재확인은 그대로 실행됩니다.
 
 ## MCP와 Codex
 
@@ -140,7 +161,7 @@ Chat 메시지 API를 로컬에서 주기적으로 읽습니다. 클라우드 �
 - GCHAT_LOGIN_HINT, GCHAT_WORKSPACE_DOMAIN은 계정 선택 힌트입니다. GCHAT_NO_BROWSER=1은 수동 열기, GCHAT_MY_EMAIL은 내 ID 조회 보조, GCHAT_TZ는 표시 시간대입니다.
 - GCHAT_FOOTER, GCHAT_FOOTER_VIP로 끝 문구를 지정합니다. vip.txt에 한 줄에 별칭 하나씩 씁니다. GCHAT_WARN_WORDS는 쉼표로 구분합니다.
 - 알림은 기본으로 꺼져 있습니다. .env에 GCHAT_WATCH=1을 쓰고 `gchat watch on`을 실행합니다. macOS는 프로필별 LaunchAgent를 등록합니다. Linux는 같은 설정으로 매분 `gchat watch tick`을 예약하세요. `watch status`로 확인하고 `watch off`로 끕니다. 수동 예약도 따로 해제하세요.
-- 등록한 공간의 수신 알림과 3분 동안 답장이나 내 반응이 없을 때의 알림에는 본문을 넣지 않습니다. GCHAT_WATCH_NOTIFY_CMD에 신뢰할 실행 파일 하나의 절대 경로를 지정하면 알림 종류만 표준 입력으로 전달합니다.
+- 등록한 공간의 수신 알림과 3분 동안 같은 스레드에 답장하거나 해당 메시지에 반응하지 않았을 때의 알림에는 본문을 넣지 않습니다. 스레드 이름이 없는 메시지는 같은 공간 안에서 하나로 묶습니다. GCHAT_WATCH_NOTIFY_CMD에 신뢰할 실행 파일 하나의 절대 경로를 지정하면 알림 종류만 표준 입력으로 전달합니다.
 - 보조 답장은 auto.txt에 허용한 DM 별칭에만 `draft --auto`로 작성합니다. 사람을 요청하면 일시 중지하며 공간별 시간당 두 번으로 제한합니다. `pause list`로 확인하고 `pause clear room`으로 풉니다. 발송할 때마다 직접 확인해야 합니다.
 
 ## 한계와 제거

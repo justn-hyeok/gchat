@@ -334,6 +334,51 @@ func TestReminder(t *testing.T) {
 	}
 }
 
+func TestReminderAcrossThreads(t *testing.T) {
+	for _, thread := range []string{"spaces/A/threads/B", ""} {
+		t.Run("reply-to-"+thread, func(t *testing.T) {
+			a := fixture(t)
+			at := time.Now()
+			a.patch(Object{"watch": true, "watchStart": iso(at.Add(-time.Minute))})
+			a.Hook = "/mock"
+			var alerts []string
+			a.Run = func(_ time.Duration, input, _ string, _ ...string) device.Result {
+				alerts = append(alerts, strings.TrimSpace(input))
+				return device.Result{}
+			}
+			first := msg("a", at, "first")
+			first["thread"] = Object{"name": "spaces/A/threads/A"}
+			second := msg("b", at.Add(time.Second), "second")
+			reply := msg("c", at.Add(time.Minute), "reply")
+			reply["sender"] = Object{"name": "users/self"}
+			if thread != "" {
+				second["thread"] = Object{"name": thread}
+				reply["thread"] = second["thread"]
+			}
+			batch := []Object{second, first}
+			a.Client.Transport = transport(func(r *http.Request) (int, Object) {
+				switch r.URL.Path {
+				case "/v1/spaces/A/messages":
+					return 200, Object{"messages": batch}
+				case "/v1/spaces/A/messages/a":
+					return 200, first
+				default:
+					return 500, nil
+				}
+			})
+			a.tick(at.Add(time.Second))
+			batch = []Object{reply}
+			a.tick(at.Add(time.Minute))
+			batch = nil
+			a.tick(at.Add(4 * time.Minute))
+			a.tick(at.Add(5 * time.Minute))
+			if len(alerts) != 2 || alerts[0] != "New messages" || alerts[1] != "Unanswered messages after 180 seconds" {
+				t.Fatalf("unexpected notifications: %v", alerts)
+			}
+		})
+	}
+}
+
 func TestConcurrentDrafts(t *testing.T) {
 	a := fixture(t)
 	var wg sync.WaitGroup

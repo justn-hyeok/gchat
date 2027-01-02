@@ -1,4 +1,8 @@
+[![gchat — Read. Draft. Approve.](showcase/banner.svg)](https://justn-hyeok.github.io/gchat/)
+
 # gchat
+
+**Step through a draft without sending a message.** · [Interactive tour](https://justn-hyeok.github.io/gchat/)
 
 **Under active development.** A Google Chat CLI and MCP server for macOS and Linux. Run it locally or host it for claude.ai. Read a conversation, prepare a draft and review its destination before sending. The MCP server sends only after you approve the message.
 
@@ -58,6 +62,7 @@ The last command previews the message. To deliver, run `gchat send "$id" --go` y
 
 | Task | Commands |
 | --- | --- |
+| Self space | `self-space create --display-name "Build lab" --go`, `self-space list`, `self-space delete --name self-1 --go` | Create or delete only the space registered as `self`. Both actions ask for approval. |
 | Manage aliases | `target list`, `target remove room`, `target find-dm EMAIL`, `target add-auto spaces/ID` |
 | Inspect | `spaces --json`, `read room --before DATE`, `new room --from EMAIL` for DM counts since the previous check |
 | Draft | `drafts`, `draft room --file body.txt --attach report.pdf`, `draft room --attach-only --attach chart.png`, `--no-footer` |
@@ -66,6 +71,23 @@ The last command previews the message. To deliver, run `gchat send "$id" --go` y
 | Masking | `reveal MESSAGE_ID --hit 0` requires confirmation. `--remember` requires another confirmation. Manage CLI exceptions with `allow list`, `allow remove ID`, `allow clear`. |
 
 Drafts bind the space and attachment digests. They expire for delivery after 48 hours. If a send has an uncertain outcome, inspect the conversation before creating another draft. Edits and deletions save a local backup.
+
+
+
+### Optional no-confirm for one allowlisted space
+
+Normal sends still require an interactive approval. If you deliberately operate a dedicated room, set its exact Google Chat space ID in the local `.env` and use both flags:
+
+```text
+GCHAT_NO_CONFIRM_SPACES=spaces/AAAA...
+GCHAT_NO_CONFIRM_GUARD=0
+```
+
+```bash
+gchat send "$id" --go --no-confirm
+```
+
+This works only when the draft resolves to an allowlisted `spaces/...` ID. `--no-confirm` without `--go`, an unlisted room, or `GCHAT_NO_CONFIRM_GUARD=1` is blocked. Remote MCP clients cannot use this bypass. Secret scanning, draft hashes, attachment checks and the last room recheck still run. Keep the guard enabled on machines where agents must never send without a question.
 
 ## MCP and Codex
 
@@ -140,7 +162,7 @@ The default profile is ~/.config/gchat-public. Set GCHAT_CONFIG_DIR to a separat
 - GCHAT_LOGIN_HINT and GCHAT_WORKSPACE_DOMAIN guide account selection. GCHAT_NO_BROWSER=1 enables manual opening. GCHAT_MY_EMAIL provides a fallback for identifying your Chat user. GCHAT_TZ selects a display time zone.
 - GCHAT_FOOTER and GCHAT_FOOTER_VIP supply optional text. Put one VIP alias per line in vip.txt. GCHAT_WARN_WORDS accepts comma-separated terms.
 - Notifications are off by default. Set GCHAT_WATCH=1 in .env and run `gchat watch on`. macOS registers a per-profile LaunchAgent. On Linux schedule `gchat watch tick` every 60 seconds yourself with the same profile. Use `watch status` and `watch off`. Remove manual schedules separately.
-- Registered spaces get a generic alert for incoming messages and a reminder after 180 seconds without a reply or your reaction. GCHAT_WATCH_NOTIFY_CMD can point to one trusted absolute executable that receives the alert category on stdin instead of a desktop notification. No shell or message body is passed.
+- Registered spaces get a generic alert for incoming messages and a reminder after 180 seconds without a reply in the same thread or your reaction to that message. Messages without a thread name are grouped together within each space. GCHAT_WATCH_NOTIFY_CMD can point to one trusted absolute executable that receives the alert category on stdin instead of a desktop notification. No shell or message body is passed.
 - Assisted DM drafts require a listed alias in auto.txt and `draft --auto`. A human request pauses assistance. Two assisted attempts per hour are allowed per space. Inspect with `pause list` and resume with `pause clear room`. Every delivery still requires confirmation.
 
 ## Limits and removal

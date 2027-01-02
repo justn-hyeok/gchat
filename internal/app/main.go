@@ -29,7 +29,8 @@ const Version = "0.1.1"
 
 type Config struct {
 	Login, Domain, SelfRoom, Download, Footer, VIPFooter, Warn, Email, Hook string
-	Watch, NoBrowser                                                        bool
+	Watch, NoBrowser, NoConfirmGuard                                        bool
+	NoConfirmSpaces                                                         []string
 	Location                                                                *time.Location
 }
 type App struct {
@@ -228,10 +229,11 @@ var specs = map[string]spec{
 	"events":          {1, 1, "since= interval= once", ""},
 	"auth":            {},
 	"make-test-space": {0, 0, "go", ""},
+	"self-space":      {1, 1, "go name= display-name=", "create delete list"},
 	"target":          {1, 3, "force", "list add remove find-dm add-auto"},
 	"draft":           {1, 1, "text= file= attach-only attach= from-user no-footer auto", ""},
 	"show":            {1, 1, "", ""},
-	"send":            {1, 1, "hash= go", ""},
+	"send":            {1, 1, "hash= go no-confirm", ""},
 	"read":            {1, 1, "since= before= json limit=", ""},
 	"attach-save":     {1, 1, "i= dir=", ""},
 	"attach-open":     {1, 1, "i=", ""},
@@ -372,7 +374,10 @@ func (a *App) write(x Args, out io.Writer) {
 	if !x.has("hash") {
 		hash = str(store.Load(a.draftPath(x.pos(0))), "hash")
 	}
-	a.deliver(x.pos(0), hash, x.has("go"), out)
+	if x.has("no-confirm") && !x.has("go") {
+		die("--no-confirm also requires --go")
+	}
+	a.deliver(x.pos(0), hash, x.has("go"), x.has("no-confirm"), out)
 }
 
 // Write runs send, edit or delete without touching stdout. It returns the CLI exit code and error text.
@@ -414,6 +419,8 @@ func (a *App) Execute(argv []string) {
 		a.authenticate()
 	case "target", "make-test-space":
 		a.target(x)
+	case "self-space":
+		a.selfSpace(x)
 	case "spaces":
 		a.spaces(x)
 	case "read":

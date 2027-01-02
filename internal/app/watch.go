@@ -59,9 +59,15 @@ func (a *App) watch(action string) {
 
 const reminderDelay = 180 * time.Second
 
+type pendingMessage struct {
+	ID      string    `json:"id"`
+	Created time.Time `json:"created"`
+	Thread  string    `json:"thread,omitempty"`
+}
+
 type roomState struct {
 	Cursor  Cursor
-	Pending []Event
+	Pending []pendingMessage
 	Start   string
 }
 
@@ -103,7 +109,10 @@ func (a *App) watchRoom(sp, me string, r *roomState, at time.Time, key string) {
 	human, fresh := false, false
 	for _, e := range batch {
 		if e.sender == me {
-			r.Pending = nil
+			// Missing thread names share a bucket for unthreaded conversations.
+			r.Pending = slices.DeleteFunc(r.Pending, func(p pendingMessage) bool {
+				return p.Thread == e.thread
+			})
 			continue
 		}
 		if e.human {
@@ -111,7 +120,7 @@ func (a *App) watchRoom(sp, me string, r *roomState, at time.Time, key string) {
 			human = true
 		} else {
 			fresh = true
-			r.Pending = append(r.Pending, Event{ID: e.ID, Created: e.Created})
+			r.Pending = append(r.Pending, pendingMessage{ID: e.ID, Created: e.Created, Thread: e.thread})
 		}
 	}
 	if human {
@@ -125,7 +134,7 @@ func (a *App) watchRoom(sp, me string, r *roomState, at time.Time, key string) {
 		return
 	}
 	unanswered := false
-	var waiting []Event
+	var waiting []pendingMessage
 	for _, p := range r.Pending {
 		if at.Sub(p.Created) < reminderDelay {
 			waiting = append(waiting, p)
